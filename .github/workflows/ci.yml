@@ -1,0 +1,45 @@
+name: Demo CI Pipeline
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run lint check
+        run: echo "Lint passed!"
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run unit tests
+        run: echo "Unit tests passed!"
+
+  flaky-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate flaky integration (~30% failure)
+        run: |
+          n=$((RANDOM % 10))
+          echo "Random roll: $n"
+          if [ "$n" -lt 3 ]; then
+            echo "Flaky integration check failed!"
+            exit 1
+          fi
+          echo "Flaky integration check passed!"
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build check (fails when commit message has [fail])
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          echo "Commit message: $COMMIT_MSG"
+          if [[ "$COMMIT_MSG" == *"[fail]"* ]]; then
+            echo "Build failed because commit message contains [fail]."
+            exit 1
+          fi
+          echo "Build succeeded!"
